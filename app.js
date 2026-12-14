@@ -68,7 +68,7 @@ footer { color: #64748b; margin-top: 25px; }
 <body>
 <div class="container">
     <h1>${title}</h1>
-    <p>Which is your favourite pet? Cast your vote!</p>
+    <p>Choose your favourite pet and cast your vote today!</p>
     <div class="version">
         Application Version: ${version} | Kubernetes Deployment
     </div>
@@ -108,4 +108,5 @@ function vote(animal) {
 server.listen(3000, "0.0.0.0", () => {
     console.log("Cats vs Dogs application running on port 3000");
 });
+
 
