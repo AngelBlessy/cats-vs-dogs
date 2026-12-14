@@ -1,0 +1,27 @@
+replicaCount: 3
+
+image:
+  repository: angelblessy/cats-vs-dogs
+  tag: v2
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+config:
+  appTitle: "Cats vs Dogs - Helm Upgraded"
+  appEnv: "production"
+  logLevel: "info"
+
+secretName: cats-dogs-secret
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "64Mi"
+  limits:
+    cpu: "250m"
+    memory: "128Mi"
+

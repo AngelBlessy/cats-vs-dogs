@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cats-dogs-maintenance
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: maintenance
+              image: busybox:1.36
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  echo "Starting scheduled maintenance"
+                  date
+                  mkdir -p /tmp/cats-dogs-cache
+                  echo "Temporary cache data" > /tmp/cats-dogs-cache/cache.txt
+                  rm -f /tmp/cats-dogs-cache/cache.txt
+                  echo "Temporary maintenance cache cleaned successfully"
+                  wget -qO- http://cats-vs-dogs-service/health || exit 1
+                  echo ""
+                  echo "Scheduled maintenance completed successfully"

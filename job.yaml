@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-dogs-health-job
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: health-check
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Starting Cats vs Dogs background health check"
+              wget -qO- http://cats-vs-dogs-service/health || exit 1
+              echo ""
+              echo "Application health check completed successfully"
+              echo "Executed by Angel Blessy"
