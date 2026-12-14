@@ -88,7 +88,7 @@ footer { color: #64748b; margin-top: 25px; }
     </div>
     <p id="message">Choose your favourite!</p>
     <footer>
-        Deployed using Docker and Kubernetes
+        Automatically deployed using GitHub Actions CI/CD
         <br>Developed by Angel Blessy
     </footer>
 </div>
@@ -108,3 +108,4 @@ function vote(animal) {
 server.listen(3000, "0.0.0.0", () => {
     console.log("Cats vs Dogs application running on port 3000");
 });
+

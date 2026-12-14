@@ -1,0 +1,13 @@
+{
+  "name": "cats-vs-dogs",
+  "version": "3.0.0",
+  "description": "Cats vs Dogs CI/CD Application",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "build": "node --check app.js",
+    "test": "node --test test.js"
+  },
+  "author": "Angel Blessy",
+  "license": "MIT"
+}

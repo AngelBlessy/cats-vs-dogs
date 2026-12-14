@@ -1,0 +1,63 @@
+name: Cats vs Dogs CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install application dependencies
+        shell: powershell
+        run: npm.cmd ci
+
+      - name: Build application
+        shell: powershell
+        run: npm.cmd run build
+
+      - name: Build Docker image
+        shell: powershell
+        run: |
+          docker build -t angelblessy13/cats-vs-dogs:build-${{ github.run_number }} --build-arg APP_VERSION=3.0.${{ github.run_number }} .
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Run automated application tests
+        shell: powershell
+        run: npm.cmd test
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image to Docker Hub
+        shell: powershell
+        run: |
+          docker push angelblessy13/cats-vs-dogs:build-${{ github.run_number }}
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Deploy updated image to Kubernetes
+        shell: powershell
+        run: |
+          kubectl --context docker-desktop -n default set image deployment/cats-vs-dogs cats-vs-dogs=angelblessy13/cats-vs-dogs:build-${{ github.run_number }}
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          kubectl --context docker-desktop -n default rollout status deployment/cats-vs-dogs --timeout=180s
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Verify Kubernetes deployment
+        shell: powershell
+        run: |
+          kubectl --context docker-desktop -n default get deployments cats-vs-dogs
+          kubectl --context docker-desktop -n default get pods -l app=cats-vs-dogs
+          kubectl --context docker-desktop -n default get service cats-vs-dogs-service
+          kubectl --context docker-desktop -n default rollout history deployment/cats-vs-dogs
+          kubectl --context docker-desktop -n default get deployment cats-vs-dogs -o custom-columns="NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image,READY:.status.readyReplicas"
+
